@@ -30,7 +30,7 @@
 
         body, input, select, button { font-family: 'OpenHuninn', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: #f4f4f9; padding: 20px; position: relative; min-height: 95vh; margin: 0; box-sizing: border-box;}
-        .container { max-width: 850px; margin: auto; background: white; padding: 20px 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .container { max-width: 1540px; margin: auto; background: white; padding: 20px 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
         
         .header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;}
         .header-left { display: flex; align-items: center; gap: 12px; }
@@ -94,6 +94,74 @@
         th { background-color: #333; color: white; }
         tr:nth-child(even) { background-color: #f9f9f9; }
 
+        /* v2.4: 僅收斂上方選擇器，結果區保留寬版左右配置 */
+        #forward-tab > .form-group { max-width: 850px; }
+        #forward-tab > .form-group .select-wrapper { flex: 1 1 180px; min-width: 150px; }
+        .prediction-dashboard {
+            display: grid;
+            grid-template-columns: minmax(285px, 0.75fr) minmax(0, 1.55fr);
+            gap: 0;
+            align-items: start;
+            border: 2px solid #c8d2e0;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 3px 14px rgba(38, 55, 78, 0.06);
+            overflow: hidden;
+        }
+        .prediction-panel { min-width:0; padding: 22px 24px; }
+        .probability-panel { border-right: 3px solid #b4c2d6; background: #fff; }
+        .prediction-panel h2, .prediction-panel h3 { margin: 0; line-height: 1.5; }
+        .prediction-title-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+        .probability-panel .stats-container { background:transparent; border:0; padding:0; margin:0; display:block; }
+        .probability-panel .stats-text-area { min-width:0; }
+        .probability-panel .stats-box { line-height:1.75; }
+        .probability-panel .stats-box ul { margin:0; padding-left:25px; }
+        .probability-panel .stats-box li { padding:2px 0; }
+        .btn-copy { margin:0; padding:9px 13px; font-size:13px; white-space:nowrap; border-radius:7px; }
+        .copy-feedback { display:inline-block; font-size:13px; font-weight:bold; color:#25863c; opacity:0; transition:opacity .2s; }
+        .copy-feedback.visible { opacity:1; }
+        .players-panel .table-responsive { max-height:min(72vh, 780px); overflow:auto; margin-top:18px; min-height: 160px; }
+        .players-panel { background:#fff; }
+        .players-panel th { position:sticky; top:0; z-index:1; }
+        @media(max-width:1050px) {
+            .prediction-dashboard { grid-template-columns:1fr; }
+            .probability-panel { border-right:0; border-bottom:3px solid #b9c8df; }
+            .players-panel .table-responsive { max-height:550px; }
+        }
+        @media(max-width:600px) {
+            .prediction-panel { padding:16px 13px; }
+            #forward-tab > .form-group .select-wrapper { flex: 1 1 100%; }
+            .prediction-title-row { align-items:flex-start; }
+        }
+
+
+        /* v2.6: 上方操作區固定合理寬度，結果仍可使用較寬的雙欄版面 */
+        #topBanForm, .voice-panel, .sheet-selection,
+        #forward-tab > #excel-copy-section, #forward-tab > .action-btns,
+        #forward-tab > .live-hint {
+            width: 100%;
+            max-width: 1020px;
+            box-sizing: border-box;
+            margin-left: 0;
+            margin-right: auto;
+        }
+        #topBanForm .select-wrapper { flex:1 1 185px; min-width: 160px; }
+        .prediction-copy-row {
+            display:flex;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:12px;
+            margin: 12px 0 18px;
+        }
+        .prediction-title-row { margin-bottom:0; }
+        .prediction-copy-row .copy-feedback { min-height: 1em; }
+        @media(max-width:740px) {
+            #topBanForm .select-wrapper { flex: 1 1 calc(50% - 10px); min-width: 150px; }
+        }
+        @media(max-width:420px) {
+            #topBanForm .select-wrapper { flex: 1 1 100%; }
+        }
+
         .author-watermark {
             position: fixed; bottom: 20px; right: 20px; text-align: right; font-weight: bold; color: #666;
             background: rgba(255, 255, 255, 0.9); padding: 8px 15px; border-radius: 12px;
@@ -115,6 +183,11 @@
             .author-watermark { bottom: 10px; right: 10px; font-size: 12px; padding: 6px 12px; }
             .stats-container { flex-direction: column; text-align: center; }
         }
+
+        /* v2.5：Ban 位 → 語音輸入 → 資料範圍 */
+        .top-ban-form { margin-top: 10px; margin-bottom: 16px; }
+        .top-ban-form + .voice-panel { margin-top: 0; }
+        .voice-panel + .sheet-selection { margin-top: 16px; }
     </style>
 </head>
 <body>
@@ -142,29 +215,8 @@
         <button class="tab-btn" onclick="switchTab('reverse-tab')" id="ui-tabReverse">🔄 反向查詢</button>
     </div>
     
-    <!-- 語音輸入區 -->
-    <div class="voice-panel">
-      <div class="voice-heading">🎙️ 語音快速選擇 Ban 位與地圖 <span class="voice-caption">自動生成角色簡稱、拼音近音修正與歧義提示</span></div>
-      <div class="voice-controls">
-        <button type="button" id="voiceBtn" class="voice-btn" onclick="toggleVoiceRecognition()">🎤 開始語音辨識</button>
-        <input id="voiceTranscript" class="voice-text" type="text" placeholder="也可以輸入：神童咒術前鋒，紅教堂" aria-label="語音辨識文字輸入">
-        <button type="button" class="voice-apply" onclick="applyVoiceText()">套用辨識結果</button>
-      </div>
-      <div id="voiceStatus" class="voice-status" role="status" aria-live="polite">可說「神童、咒術、前鋒」，也能加上「紅教堂」。未提及地圖時會保留目前的地圖選擇。</div>
-    </div>
-
-    <!-- 共用工作表選擇 -->
-    <div class="sheet-selection" style="margin-bottom: 20px;">
-        <label id="ui-sheetLabel">📅 選擇要納入統計的資料範圍 (預設全選)：</label>
-        
-        <div id="sheet-checkboxes" class="sheet-checkboxes">
-            <span style="color: #888; font-size: 14px;" id="ui-loading">Excel 資料載入中...</span>
-        </div>
-    </div>
-
-    <!-- === 分頁 1：正向預測 === -->
-    <div id="forward-tab" class="tab-content active">
-        <div class="form-group">
+    <!-- 第一排：Ban 位與地圖（僅正向預測顯示） -->
+        <div id="topBanForm" class="form-group top-ban-form">
             <div class="select-wrapper">
                 <label id="lbl-ban1">Ban 1：</label>
                 <input type="text" id="search-ban1" class="search-input" placeholder="🔍 搜尋...">
@@ -187,6 +239,30 @@
             </div>
         </div>
 
+    <!-- 語音輸入區 -->
+    <div class="voice-panel">
+      <div class="voice-heading">🎙️ 語音快速選擇 Ban 位與地圖 <span class="voice-caption">自動生成角色簡稱、拼音近音修正與歧義提示</span></div>
+      <div class="voice-controls">
+        <button type="button" id="voiceBtn" class="voice-btn" onclick="toggleVoiceRecognition()">🎤 開始語音辨識</button>
+        <input id="voiceTranscript" class="voice-text" type="text" placeholder="也可以輸入：神童咒術前鋒，紅教堂" aria-label="語音辨識文字輸入">
+        <button type="button" class="voice-apply" onclick="applyVoiceText()">套用辨識結果</button>
+      </div>
+      <div id="voiceStatus" class="voice-status" role="status" aria-live="polite">可說「神童、咒術、前鋒」，也能加上「紅教堂」。未提及地圖時會保留目前的地圖選擇。</div>
+    </div>
+
+    <!-- 共用工作表選擇 -->
+    <div class="sheet-selection" style="margin-bottom: 20px;">
+        <label id="ui-sheetLabel">📅 選擇要納入統計的資料範圍 (預設全選)：</label>
+        
+        <div id="sheet-checkboxes" class="sheet-checkboxes">
+            <span style="color: #888; font-size: 14px;" id="ui-loading">Excel 資料載入中...</span>
+        </div>
+    </div>
+
+    <!-- === 分頁 1：正向預測 === -->
+    <div id="forward-tab" class="tab-content active">
+
+
         <div id="excel-copy-section" class="excel-copy-section">
             <span id="ui-excelCopyLabel" class="excel-copy-label">📝 Excel 快速登記格式：</span>
             <span id="excelDisplayStr" class="excel-display-str"></span>
@@ -200,32 +276,36 @@
         </div>
 
         <div id="resultSection" class="result-section">
-            <h2 id="ui-predTitle">監管者出現機率預測：</h2>
-            <div class="stats-container">
-                <div class="stats-text-area">
-                    <div id="statsBox" class="stats-box"></div>
-                    <button id="ui-copyBtn" class="btn-copy" onclick="copyStats()">📋 複製預測結果</button>
-                </div>
-                <!-- 圓餅圖位置 -->
-                <div class="chart-area">
-                    <canvas id="forwardPieChart"></canvas>
-                </div>
-            </div>
-            
-            <h3 id="ui-playerTitle">可能遇到的玩家</h3>
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th class="th-player">玩家名稱</th>
-                            <th class="th-hunter">使用監管者</th>
-                            <th class="th-map">地圖</th>
-                            <th class="th-combo">Ban 組合</th>
-                            <th class="th-source">資料來源</th>
-                        </tr>
-                    </thead>
-                    <tbody id="playerTableBody"></tbody>
-                </table>
+            <div class="prediction-dashboard">
+                <section class="prediction-panel probability-panel" aria-label="監管者出現機率">
+                    <div class="prediction-title-row">
+                        <h2 id="ui-predTitle">監管者出現機率預測：</h2>
+                    </div>
+                    <div class="prediction-copy-row">
+                        <button id="ui-copyBtn" class="btn-copy" onclick="copyStats()">📋 複製預測結果</button>
+                        <span id="copyFeedback" class="copy-feedback" role="status" aria-live="polite"></span>
+                    </div>
+                    <div class="stats-container">
+                        <div class="stats-text-area">
+                            <div id="statsBox" class="stats-box"></div>
+                        </div>
+                    </div>
+                </section>
+                <section class="prediction-panel players-panel" aria-label="可能遇到的玩家">
+                    <h3 id="ui-playerTitle">可能遇到的玩家</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr>
+                                <th class="th-player">玩家名稱</th>
+                                <th class="th-hunter">使用監管者</th>
+                                <th class="th-map">地圖</th>
+                                <th class="th-combo">Ban 組合</th>
+                                <th class="th-source">資料來源</th>
+                            </tr></thead>
+                            <tbody id="playerTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
         </div>
     </div>
@@ -351,6 +431,7 @@
         document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
         document.querySelector(`[onclick="switchTab('${tabId}')"]`).classList.add('active');
         document.getElementById(tabId).classList.add('active');
+        document.getElementById('topBanForm').style.display = tabId === 'forward-tab' ? '' : 'none';
     }
 
     // --- 初始化邏輯與資料讀取 ---
@@ -639,7 +720,6 @@
 
         if (targetBans.length === 0 && selectedMap === "") {
             if (!silent) alert(t("alertMinBan"));
-            if (chartInstances['forwardPieChart']) {chartInstances['forwardPieChart'].destroy();delete chartInstances['forwardPieChart'];}
             currentMatchedData = [];
             document.getElementById('resultSection').style.display = 'none';
             return;
@@ -673,7 +753,6 @@
 
         if (data.length === 0) {
             statsBox.innerHTML = `<p style="color:red; font-weight:bold;">${t("noData")}</p>`;
-            if (chartInstances['forwardPieChart']) chartInstances['forwardPieChart'].destroy();
             return;
         }
 
@@ -686,33 +765,34 @@
         let statsHtml = '<ul>';
         const sortedHunters = Object.entries(hunterCounts).sort((a, b) => b[1] - a[1]);
         
-        let chartLabels = [], chartData = [], chartColors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'];
-        let othersCount = 0;
-
         for (let i = 0; i < sortedHunters.length; i++) {
             const [hunter, count] = sortedHunters[i];
             const percentage = ((count / data.length) * 100).toFixed(1);
             const matchesText = t("matchCount").replace("{0}", count); 
             statsHtml += `<li><strong>${tName(hunter)}</strong> : ${percentage}% (${matchesText})</li>`;
             
-            if (i < 4) {
-                chartLabels.push(tName(hunter));
-                chartData.push(count);
-            } else {
-                othersCount += count;
-            }
         }
         statsHtml += '</ul>';
         statsBox.innerHTML = statsHtml;
 
-        if (othersCount > 0) {
-            chartLabels.push(t("otherLabel"));
-            chartData.push(othersCount);
-        }
+        // 已移除正向預測圓餅圖：勿再引用原圖表的暫存變數。
+        // 玩家表格應直接使用相同的篩選資料。
 
-        drawPieChart('forwardPieChart', chartLabels, chartData, chartColors, null);
-
-        data.forEach(row => {
+        // 資料來源月份越新越前；「鹿鹿友維資料庫」永遠最後。
+        // 同月份保留原有資料順序，避免不必要的排名變動。
+        const sortedPlayerRows = [...data].sort((a, b) => {
+            const aSource = String(a._sourceSheet || '');
+            const bSource = String(b._sourceSheet || '');
+            const aSpecial = aSource.includes('鹿鹿友維');
+            const bSpecial = bSource.includes('鹿鹿友維');
+            if (aSpecial !== bSpecial) return aSpecial ? 1 : -1;
+            const monthValue = (source) => {
+                const match = source.match(/(20\d{2})\s*[.\/\-_年]\s*(1[0-2]|0?[1-9])(?!\d)(?:月)?/);
+                return match ? Number(match[1]) * 100 + Number(match[2]) : -1;
+            };
+            return monthValue(bSource) - monthValue(aSource);
+        });
+        sortedPlayerRows.forEach(row => {
             const tr = document.createElement('tr');
             const banComboDisplay = [row.b1, row.b2, row.b3].filter(v => v !== '').map(tName).join(', ');
             
@@ -799,6 +879,7 @@
         drawPieChart('reversePieChart', chartLabels, chartData, chartColors, t("chartMapTitle"));
     }
 
+    let copyFeedbackTimer = null;
     function copyStats() {
         const statsBox = document.getElementById('statsBox');
         if (!statsBox || statsBox.innerText.includes(t("noData")) || statsBox.innerText === "") return;
@@ -810,9 +891,25 @@
         });
 
         navigator.clipboard.writeText(copyText).then(() => {
-            alert(t("copySuccess"));
+            const feedback = document.getElementById('copyFeedback');
+            if (!feedback) return;
+            clearTimeout(copyFeedbackTimer);
+            const messages = {"中文":"✓ 複製成功", "韓文":"✓ 복사 완료", "日文":"✓ コピー完了", "英文":"✓ Copied"};
+            feedback.textContent = messages[currentLang] || messages["中文"];
+            feedback.classList.add('visible');
+            copyFeedbackTimer = setTimeout(() => {
+                feedback.classList.remove('visible');
+                feedback.textContent = '';
+            }, 2000);
         }).catch(err => {
             console.error('Copy failed', err);
+            const feedback = document.getElementById('copyFeedback');
+            if (feedback) {
+                clearTimeout(copyFeedbackTimer);
+                feedback.textContent = '複製失敗，請確認瀏覽器剪貼簿權限';
+                feedback.classList.add('visible');
+                copyFeedbackTimer = setTimeout(() => { feedback.classList.remove('visible'); feedback.textContent = ''; }, 2000);
+            }
         });
     }
 
