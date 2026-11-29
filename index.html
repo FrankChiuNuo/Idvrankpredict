@@ -1,14 +1,15 @@
 <!DOCTYPE html>
+
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>第五人格 - 監管者預測器</title>
-    <!-- 引入 SheetJS 用來解析 Excel (.xlsx) -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- 引入 Chart.js 用來繪製圓餅圖 -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>第五人格 - 監管者預測器</title>
+<!-- 引入 SheetJS 用來解析 Excel (.xlsx) -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<!-- 引入 Chart.js 用來繪製圓餅圖 -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
       .voice-panel {background:#f0f7ff;border:1px solid #c8e2ff;border-radius:10px;padding:16px;margin-bottom:18px;}
       .voice-heading {font-weight:750;color:#16548d;margin-bottom:11px;}
       .voice-caption {font-size:12px;color:#64748b;font-weight:400;}
@@ -162,10 +163,11 @@
             #topBanForm .select-wrapper { flex: 1 1 100%; }
         }
 
+        .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
         .author-watermark {
-            position: fixed; bottom: 20px; right: 20px; text-align: right; font-weight: bold; color: #666;
-            background: rgba(255, 255, 255, 0.9); padding: 8px 15px; border-radius: 12px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.15); pointer-events: none; font-size: 14px; z-index: 1000;
+            position: static; text-align: right; font-weight: 600; color: #777;
+            background: transparent; padding: 0; border-radius: 0;
+            box-shadow: none; pointer-events: none; font-size: 12px; z-index: auto;
         }
         .update-time { display: block; font-size: 11px; font-weight: normal; color: #888; margin-top: 4px;}
 
@@ -180,7 +182,8 @@
             .action-btns { flex-direction: column; } 
             button.action-btn { width: 100%; }
             .excel-copy-section { flex-direction: column; text-align: center; align-items: stretch; }
-            .author-watermark { bottom: 10px; right: 10px; font-size: 12px; padding: 6px 12px; }
+            .header-right { align-items: center; }
+            .author-watermark { text-align: center; font-size: 11px; }
             .stats-container { flex-direction: column; text-align: center; }
         }
 
@@ -188,163 +191,277 @@
         .top-ban-form { margin-top: 10px; margin-bottom: 16px; }
         .top-ban-form + .voice-panel { margin-top: 0; }
         .voice-panel + .sheet-selection { margin-top: 16px; }
-    </style>
+    
+/* v2.8: Three-column compact working layout. Older v2.4–2.7 rules are overridden here. */
+.container { max-width: 1740px; padding: 20px 24px; }
+#forward-tab > .three-column-workspace {
+  display: grid;
+  grid-template-columns: minmax(255px, .80fr) minmax(275px, .90fr) minmax(0, 1.9fr);
+  align-items: stretch;
+  gap: 0;
+  border: 2px solid #ced8e6;
+  border-radius: 13px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(40,60,90,.045);
+}
+.controls-column {grid-column:1; min-width:0; padding: 18px 16px; background:#f8fafc; border-right:2px solid #c5d1e1;}
+.controls-heading {font-size:19px; margin:0 0 15px; line-height:1.4; color:#25364c;}
+#topBanForm {display:flex; flex-direction:column; gap:11px; max-width:none; width:100%; margin:0 0 16px;}
+#topBanForm .select-wrapper {flex:0 0 auto; min-width:0; width:100%; gap:5px;}
+#topBanForm .search-input {font-size:13px; padding:7px 9px;}
+#topBanForm select.data-select {font-size:14px; padding:9px;}
+.controls-column .voice-panel {max-width:none; width:100%; margin:0 0 15px; padding:12px;}
+.controls-column .voice-heading {font-size:14px; line-height:1.5;}
+.controls-column .voice-caption {display:block; font-size:11px; margin-top:3px;}
+.controls-column .voice-controls {display:flex; flex-direction:column; align-items:stretch; gap:7px;}
+.controls-column .voice-controls > * {min-width:0; width:100%; box-sizing:border-box;}
+.controls-column .voice-btn,.controls-column .voice-apply {padding:9px 10px; font-size:13px;}
+.controls-column .voice-text {font-size:13px; padding:9px;}
+.controls-column .voice-status {font-size:12px; overflow-wrap:anywhere;}
+.controls-column .sheet-selection {max-width:none; width:100%; padding:12px; margin:0 0 15px !important;}
+.controls-column #ui-sheetLabel {font-size:13px; line-height:1.5; display:block;}
+.controls-column .sheet-checkboxes {gap:6px;}
+.controls-column .sheet-label {font-size:12px; padding:5px 8px;}
+.controls-column #excel-copy-section {max-width:none; width:100%; padding:10px; font-size:12px; margin-bottom:14px;}
+.controls-column .excel-display-str {font-size:12px; overflow-wrap:anywhere; min-width:0;}
+.controls-column .live-hint {max-width:none; width:100%; font-size:11px; line-height:1.6; margin:0 0 13px;}
+.controls-column .action-btns {max-width:none; width:100%; display:flex; flex-wrap:nowrap; gap:8px; margin:0;}
+.controls-column .action-btns button {min-width:0; flex:1; padding:11px 5px; font-size:13px;}
+/* Keep result visibility under JS control, while flattening wrappers into grid children. */
+#forward-tab #resultSection[style*="display: block"] {display:contents !important;}
+#forward-tab #resultSection .prediction-dashboard {display:contents;}
+#forward-tab #resultSection .probability-panel {grid-column:2; border-right:2px solid #c5d1e1; border-bottom:0;}
+#forward-tab #resultSection .players-panel {grid-column:3; border:0;}
+#forward-tab #resultSection .prediction-panel {padding:18px 17px; min-width:0; background:#fff;}
+#forward-tab #resultSection .prediction-panel h2,
+#forward-tab #resultSection .prediction-panel h3 {font-size:19px; line-height:1.5;}
+#forward-tab #resultSection .prediction-copy-row {margin:12px 0 16px;}
+#forward-tab #resultSection .stats-container {min-width:0;}
+#forward-tab #resultSection .players-panel .table-responsive {max-height:calc(100vh - 180px); min-height:240px; margin-top:12px;}
+#forward-tab #resultSection .players-panel table {min-width:620px; font-size:13px;}
+#forward-tab #resultSection .players-panel th,#forward-tab #resultSection .players-panel td {padding:10px 8px;}
+#reverse-tab .sheet-selection {max-width:850px; margin-bottom:20px;}
+@media (max-width:1250px) {
+  #forward-tab > .three-column-workspace {grid-template-columns:minmax(245px,.8fr) minmax(260px,1fr);}
+  #forward-tab #resultSection .probability-panel {grid-column:2; border-right:0;}
+  #forward-tab #resultSection .players-panel {grid-column:1 / -1; border-top:2px solid #c5d1e1;}
+  .controls-column {border-right:2px solid #c5d1e1;}
+  #forward-tab #resultSection .players-panel .table-responsive {max-height:520px;}
+}
+@media (max-width:720px) {
+  .container {padding:15px;}
+  #forward-tab > .three-column-workspace {grid-template-columns:minmax(0,1fr);}
+  .controls-column {grid-column:1; border-right:0; border-bottom:2px solid #c5d1e1;}
+  #forward-tab #resultSection .probability-panel,
+  #forward-tab #resultSection .players-panel {grid-column:1; border-right:0; border-bottom:2px solid #c5d1e1;}
+  #forward-tab #resultSection .players-panel {border-bottom:0;}
+  #topBanForm {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+  #topBanForm .select-wrapper {min-width:0;flex:none;}
+  .controls-column .voice-controls {flex-direction:row; flex-wrap:wrap;}
+  .controls-column .voice-controls > .voice-text {flex:1 1 220px;width:auto;}
+  .controls-column .voice-controls > button {flex:1 1 130px;width:auto;}
+}
+@media (max-width:420px) {#topBanForm {grid-template-columns:1fr;}}
+
+/* v2.9 condensed first-column input workflow */
+/* v3.1: Give the controls more room, slightly reduce the players panel. */
+#forward-tab > .three-column-workspace {grid-template-columns:minmax(350px, 0.98fr) minmax(270px, 0.82fr) minmax(0, 1.8fr);}
+.controls-column {padding:12px 12px 14px;}
+.controls-heading {font-size:16px;margin:0 0 9px;}
+#topBanForm {display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 5px !important;margin:0 0 9px !important;}
+#topBanForm .select-wrapper {width:auto !important;min-width:0 !important;flex:none !important;gap:3px !important;}
+#topBanForm .select-wrapper.ban-mini {grid-column:auto;}
+#topBanForm .select-wrapper.map-wide {grid-column:1 / -1;}
+#topBanForm label {font-size:11px;white-space:nowrap;}
+#topBanForm .search-input {min-width:0;width:100%;font-size:11px;padding:5px 6px;height:30px;}
+#topBanForm select.data-select {min-width:0;width:100%;font-size:12px;padding:5px 3px;height:34px;}
+.controls-column .voice-panel {padding:9px;margin:0 0 9px;}
+.controls-column .voice-heading {font-size:12px;margin-bottom:6px;}
+.controls-column .voice-controls {display:flex;flex-direction:row;gap:5px;flex-wrap:nowrap;}
+.controls-column .voice-controls > .voice-btn {flex:0 0 auto;width:auto;min-width:0;padding:7px 8px;font-size:11px;white-space:nowrap;}
+.controls-column .voice-controls > .voice-text {flex:1 1 0;width:0;min-width:0;padding:6px;font-size:11px;}
+.controls-column .voice-status {font-size:10px;line-height:1.4;margin-top:6px;}
+.controls-column .sheet-selection {padding:8px;margin:0 0 9px !important;}
+.controls-column #ui-sheetLabel {font-size:11px;line-height:1.3;}
+.controls-column .sheet-checkboxes {margin-top:5px;gap:5px;}
+.controls-column .sheet-label {font-size:10px;padding:4px 6px;}
+.controls-column .action-btns {gap:5px;margin:0 0 8px;}
+.controls-column .action-btns button {padding:9px 4px;font-size:12px;}
+.controls-column #excel-copy-section {margin:0 !important;padding:5px 7px;gap:5px;}
+.controls-column .excel-copy-label {font-size:10px;}
+.controls-column .excel-display-str {font-size:10px;}
+.controls-column .btn-copy-short {font-size:10px;padding:4px 6px;}
+.controls-column .live-hint {display:none;}
+/* On narrower desktops, keep controls readable; maintain 3-Ban row */
+@media (min-width:721px) and (max-width:1250px) {
+  #forward-tab > .three-column-workspace {grid-template-columns:minmax(330px, .95fr) minmax(270px, 1fr);}
+}
+@media (max-width:720px) {
+  #forward-tab > .three-column-workspace {grid-template-columns:minmax(0,1fr);}
+  #topBanForm {grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+  .controls-column .voice-controls {flex-wrap:nowrap;}
+  .controls-column .voice-controls > .voice-text {flex:1 1 0;width:0;min-width:0;}
+  .controls-column .voice-controls > .voice-btn {flex:0 0 auto;width:auto;}
+}
+@media(max-width:370px) {#topBanForm .search-input {font-size:10px;padding:4px;} #topBanForm select.data-select{font-size:11px;}}
+
+/* v3.2: Desktop panels 35% / 20% / 45%, with more comfortable controls. */
+@media (min-width:1251px) {
+  #forward-tab > .three-column-workspace {
+    grid-template-columns: minmax(350px, 35fr) minmax(240px, 20fr) minmax(0, 45fr);
+  }
+  .controls-column { padding: 17px 17px 20px; }
+  .controls-heading { margin-bottom: 13px; }
+  #topBanForm { gap: 11px 8px !important; margin-bottom: 15px !important; }
+  #topBanForm .select-wrapper { gap: 5px !important; }
+  #topBanForm .search-input { height: 34px; font-size: 12px; padding: 6px 8px; }
+  #topBanForm select.data-select { height: 38px; font-size: 13px; padding: 6px 6px; }
+  .controls-column .voice-panel { padding: 12px; margin-bottom: 14px; }
+  .controls-column .voice-heading { font-size: 13px; margin-bottom: 8px; }
+  .controls-column .voice-controls > .voice-btn { padding: 9px 10px; font-size: 12px; }
+  .controls-column .voice-controls > .voice-text { padding: 8px; font-size: 12px; }
+  .controls-column .sheet-selection { padding: 11px; margin-bottom: 14px !important; }
+  .controls-column #ui-sheetLabel { font-size: 12px; }
+  .controls-column .sheet-checkboxes { gap: 7px; margin-top: 8px; }
+  .controls-column .sheet-label { padding: 5px 8px; font-size: 11px; }
+  .controls-column .action-btns { gap: 8px; margin-bottom: 11px; }
+  .controls-column .action-btns button { padding: 11px 6px; font-size: 13px; }
+}
+</style>
 </head>
 <body>
-
 <div class="container">
-    <div class="header-bar">
-        <div class="header-left">
-            <img src="./idv_logo.png" alt="IDV Logo" class="idv-logo" onerror="this.style.display='none'">
-            <h1 id="ui-title">第五人格 - 監管者預測器</h1>
-        </div>
-        <div class="lang-selector">
-            <label id="ui-langLabel">🌐 語言：</label>
-            <select id="langSelect" onchange="changeLanguage()">
-                <option value="中文">中文 (繁體)</option>
-                <option value="韓文">한국어</option>
-                <option value="日文">日本語</option>
-                <option value="英文">English</option>
-            </select>
-        </div>
-    </div>
-
-    <!-- 頁籤按鈕區 -->
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('forward-tab')" id="ui-tabForward">🔍 正向預測</button>
-        <button class="tab-btn" onclick="switchTab('reverse-tab')" id="ui-tabReverse">🔄 反向查詢</button>
-    </div>
-    
-    <!-- 第一排：Ban 位與地圖（僅正向預測顯示） -->
-        <div id="topBanForm" class="form-group top-ban-form">
-            <div class="select-wrapper">
-                <label id="lbl-ban1">Ban 1：</label>
-                <input type="text" id="search-ban1" class="search-input" placeholder="🔍 搜尋...">
-                <select id="ban1" class="data-select ban-select"><option value="" class="opt-default">--請選擇--</option></select>
-            </div>
-            <div class="select-wrapper">
-                <label id="lbl-ban2">Ban 2：</label>
-                <input type="text" id="search-ban2" class="search-input" placeholder="🔍 搜尋...">
-                <select id="ban2" class="data-select ban-select"><option value="" class="opt-default">--請選擇--</option></select>
-            </div>
-            <div class="select-wrapper">
-                <label id="lbl-ban3">Ban 3：</label>
-                <input type="text" id="search-ban3" class="search-input" placeholder="🔍 搜尋...">
-                <select id="ban3" class="data-select ban-select"><option value="" class="opt-default">--請選擇--</option></select>
-            </div>
-            <div class="select-wrapper">
-                <label id="lbl-map">地圖（選填）：</label>
-                <input type="text" id="search-map" class="search-input" placeholder="🔍 搜尋...">
-                <select id="map" class="data-select"><option value="" class="opt-map-optional">（選填）不限地圖</option></select>
-            </div>
-        </div>
-
-    <!-- 語音輸入區 -->
-    <div class="voice-panel">
-      <div class="voice-heading">🎙️ 語音快速選擇 Ban 位與地圖 <span class="voice-caption">自動生成角色簡稱、拼音近音修正與歧義提示</span></div>
-      <div class="voice-controls">
-        <button type="button" id="voiceBtn" class="voice-btn" onclick="toggleVoiceRecognition()">🎤 開始語音辨識</button>
-        <input id="voiceTranscript" class="voice-text" type="text" placeholder="也可以輸入：神童咒術前鋒，紅教堂" aria-label="語音辨識文字輸入">
-        <button type="button" class="voice-apply" onclick="applyVoiceText()">套用辨識結果</button>
-      </div>
-      <div id="voiceStatus" class="voice-status" role="status" aria-live="polite">可說「神童、咒術、前鋒」，也能加上「紅教堂」。未提及地圖時會保留目前的地圖選擇。</div>
-    </div>
-
-    <!-- 共用工作表選擇 -->
-    <div class="sheet-selection" style="margin-bottom: 20px;">
-        <label id="ui-sheetLabel">📅 選擇要納入統計的資料範圍 (預設全選)：</label>
-        
-        <div id="sheet-checkboxes" class="sheet-checkboxes">
-            <span style="color: #888; font-size: 14px;" id="ui-loading">Excel 資料載入中...</span>
-        </div>
-    </div>
-
-    <!-- === 分頁 1：正向預測 === -->
-    <div id="forward-tab" class="tab-content active">
-
-
-        <div id="excel-copy-section" class="excel-copy-section">
-            <span id="ui-excelCopyLabel" class="excel-copy-label">📝 Excel 快速登記格式：</span>
-            <span id="excelDisplayStr" class="excel-display-str"></span>
-            <button id="ui-copyBtnShort" class="btn-copy-short" onclick="copyExcelFormat()">複製</button>
-        </div>
-
-        <p class="live-hint" id="liveHint">⚡ 即時預測已啟用：選擇或變更 Ban 位／地圖後，結果會自動更新。</p>
-        <div class="action-btns">
-            <button id="ui-queryBtn" class="action-btn btn-primary" onclick="searchData()">開始預測</button>
-            <button id="ui-clearBtn" class="action-btn btn-secondary" onclick="clearSelection()">清除選擇</button>
-        </div>
-
-        <div id="resultSection" class="result-section">
-            <div class="prediction-dashboard">
-                <section class="prediction-panel probability-panel" aria-label="監管者出現機率">
-                    <div class="prediction-title-row">
-                        <h2 id="ui-predTitle">監管者出現機率預測：</h2>
-                    </div>
-                    <div class="prediction-copy-row">
-                        <button id="ui-copyBtn" class="btn-copy" onclick="copyStats()">📋 複製預測結果</button>
-                        <span id="copyFeedback" class="copy-feedback" role="status" aria-live="polite"></span>
-                    </div>
-                    <div class="stats-container">
-                        <div class="stats-text-area">
-                            <div id="statsBox" class="stats-box"></div>
-                        </div>
-                    </div>
-                </section>
-                <section class="prediction-panel players-panel" aria-label="可能遇到的玩家">
-                    <h3 id="ui-playerTitle">可能遇到的玩家</h3>
-                    <div class="table-responsive">
-                        <table>
-                            <thead><tr>
-                                <th class="th-player">玩家名稱</th>
-                                <th class="th-hunter">使用監管者</th>
-                                <th class="th-map">地圖</th>
-                                <th class="th-combo">Ban 組合</th>
-                                <th class="th-source">資料來源</th>
-                            </tr></thead>
-                            <tbody id="playerTableBody"></tbody>
-                        </table>
-                    </div>
-                </section>
-            </div>
-        </div>
-    </div>
-
-    <!-- === 分頁 2：反向查詢 === -->
-    <div id="reverse-tab" class="tab-content">
-        <div class="form-group">
-            <div class="select-wrapper">
-                <label id="lbl-revHunter">選擇監管者：</label>
-                <input type="text" id="search-revHunter" class="search-input" placeholder="🔍 搜尋...">
-                <!-- ★ 這裡的預設選項加上了 class="opt-default" 並改成了 --請選擇-- -->
-                <select id="revHunter" class="data-select"><option value="" class="opt-default">--請選擇--</option></select>
-            </div>
-        </div>
-
-        <div class="action-btns">
-            <button id="ui-revQueryBtn" class="action-btn btn-primary" onclick="searchReverseData()">查詢常 Ban 陣容</button>
-        </div>
-
-        <div id="reverseResultSection" class="result-section">
-            <h2 id="ui-revTitle">監管者分析報告：</h2>
-            <div class="stats-container">
-                <div class="stats-text-area">
-                    <div id="reverseStatsBox" class="stats-box"></div>
-                </div>
-                <!-- 地圖圓餅圖位置 -->
-                <div class="chart-area">
-                    <canvas id="reversePieChart"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
+<div class="header-bar">
+<div class="header-left">
+<img alt="IDV Logo" class="idv-logo" onerror="this.style.display='none'" src="./idv_logo.png"/>
+<h1 id="ui-title">第五人格 - 監管者預測器</h1>
 </div>
-
-<div class="author-watermark">
-    作者：小榮XiaoRong
-    <span id="updateTimeText" class="update-time">讀取系統時間中...</span>
+<div class="header-right">
+<div class="lang-selector">
+<label id="ui-langLabel">🌐 語言：</label>
+<select id="langSelect" onchange="changeLanguage()">
+<option value="中文">中文 (繁體)</option>
+<option value="韓文">한국어</option>
+<option value="日文">日本語</option>
+<option value="英文">English</option>
+</select>
 </div>
-
+<div class="author-watermark">作者：小榮XiaoRong
+<span class="update-time" id="updateTimeText">讀取系統時間中...</span>
+</div>
+</div>
+</div>
+<!-- 頁籤按鈕區 -->
+<div class="tabs">
+<button class="tab-btn active" id="ui-tabForward" onclick="switchTab('forward-tab')">🔍 正向預測</button>
+<button class="tab-btn" id="ui-tabReverse" onclick="switchTab('reverse-tab')">🔄 反向查詢</button>
+</div>
+<!-- 第一排：Ban 位與地圖（僅正向預測顯示） -->
+<!-- 語音輸入區 -->
+<!-- 共用工作表選擇 -->
+<!-- === 分頁 1：正向預測 === -->
+<div class="tab-content active" id="forward-tab">
+<div class="three-column-workspace"><section aria-label="Ban 位、語音與資料範圍設定" class="controls-column"><h2 class="controls-heading">預測條件</h2><div class="form-group top-ban-form" id="topBanForm">
+<div class="select-wrapper ban-mini">
+<label id="lbl-ban1">Ban 1：</label>
+<input class="search-input" id="search-ban1" placeholder="🔍 搜尋..." type="text"/>
+<select class="data-select ban-select" id="ban1"><option class="opt-default" value="">--請選擇--</option></select>
+</div>
+<div class="select-wrapper ban-mini">
+<label id="lbl-ban2">Ban 2：</label>
+<input class="search-input" id="search-ban2" placeholder="🔍 搜尋..." type="text"/>
+<select class="data-select ban-select" id="ban2"><option class="opt-default" value="">--請選擇--</option></select>
+</div>
+<div class="select-wrapper ban-mini">
+<label id="lbl-ban3">Ban 3：</label>
+<input class="search-input" id="search-ban3" placeholder="🔍 搜尋..." type="text"/>
+<select class="data-select ban-select" id="ban3"><option class="opt-default" value="">--請選擇--</option></select>
+</div>
+<div class="select-wrapper map-wide">
+<label id="lbl-map">地圖（選填）：</label>
+<input class="search-input" id="search-map" placeholder="🔍 搜尋..." type="text"/>
+<select class="data-select" id="map"><option class="opt-map-optional" value="">（選填）不限地圖</option></select>
+</div>
+</div><div class="voice-panel">
+<div class="voice-heading">🎙️ 語音辨識</div>
+<div class="voice-controls">
+<button class="voice-btn" id="voiceBtn" onclick="toggleVoiceRecognition()" type="button">🎤 開始語音辨識</button>
+<input aria-label="語音辨識文字輸入" class="voice-text" id="voiceTranscript" placeholder="也可以輸入：神童咒術前鋒，紅教堂" type="text"/>
+</div>
+<div aria-live="polite" class="voice-status" id="voiceStatus" role="status">說出角色名稱（可含地圖），或直接輸入文字；辨識後自動套用。</div>
+</div><div class="sheet-selection" style="margin-bottom: 20px;">
+<label id="ui-sheetLabel">📅 選擇要納入統計的資料範圍 (預設全選)：</label>
+<div class="sheet-checkboxes" id="sheet-checkboxes">
+<span id="ui-loading" style="color: #888; font-size: 14px;">Excel 資料載入中...</span>
+</div>
+</div><p class="live-hint" id="liveHint">⚡ 即時預測已啟用：選擇或變更 Ban 位／地圖後，結果會自動更新。</p><div class="excel-copy-section" id="excel-copy-section">
+<span class="excel-copy-label" id="ui-excelCopyLabel">📝 Excel 快速登記格式：</span>
+<span class="excel-display-str" id="excelDisplayStr"></span>
+<button class="btn-copy-short" id="ui-copyBtnShort" onclick="copyExcelFormat()">複製</button>
+</div><div class="action-btns">
+<button class="action-btn btn-primary" id="ui-queryBtn" onclick="searchData()">開始預測</button>
+<button class="action-btn btn-secondary" id="ui-clearBtn" onclick="clearSelection()">清除選擇</button>
+</div></section><div class="result-section" id="resultSection">
+<div class="prediction-dashboard">
+<section aria-label="監管者出現機率" class="prediction-panel probability-panel">
+<div class="prediction-title-row">
+<h2 id="ui-predTitle">監管者出現機率預測：</h2>
+</div>
+<div class="prediction-copy-row">
+<button class="btn-copy" id="ui-copyBtn" onclick="copyStats()">📋 複製預測結果</button>
+<span aria-live="polite" class="copy-feedback" id="copyFeedback" role="status"></span>
+</div>
+<div class="stats-container">
+<div class="stats-text-area">
+<div class="stats-box" id="statsBox"></div>
+</div>
+</div>
+</section>
+<section aria-label="可能遇到的玩家" class="prediction-panel players-panel">
+<h3 id="ui-playerTitle">可能遇到的玩家</h3>
+<div class="table-responsive">
+<table>
+<thead><tr>
+<th class="th-player">玩家名稱</th>
+<th class="th-hunter">使用監管者</th>
+<th class="th-map">地圖</th>
+<th class="th-combo">Ban 組合</th>
+<th class="th-source">資料來源</th>
+</tr></thead>
+<tbody id="playerTableBody"></tbody>
+</table>
+</div>
+</section>
+</div>
+</div></div></div>
+<!-- === 分頁 2：反向查詢 === -->
+<div class="tab-content" id="reverse-tab"><div id="reverseSheetMount"></div>
+<div class="form-group">
+<div class="select-wrapper">
+<label id="lbl-revHunter">選擇監管者：</label>
+<input class="search-input" id="search-revHunter" placeholder="🔍 搜尋..." type="text"/>
+<!-- ★ 這裡的預設選項加上了 class="opt-default" 並改成了 --請選擇-- -->
+<select class="data-select" id="revHunter"><option class="opt-default" value="">--請選擇--</option></select>
+</div>
+</div>
+<div class="action-btns">
+<button class="action-btn btn-primary" id="ui-revQueryBtn" onclick="searchReverseData()">查詢常 Ban 陣容</button>
+</div>
+<div class="result-section" id="reverseResultSection">
+<h2 id="ui-revTitle">監管者分析報告：</h2>
+<div class="stats-container">
+<div class="stats-text-area">
+<div class="stats-box" id="reverseStatsBox"></div>
+</div>
+<!-- 地圖圓餅圖位置 -->
+<div class="chart-area">
+<canvas id="reversePieChart"></canvas>
+</div>
+</div>
+</div>
+</div>
+</div>
 <script>
     // --- 語言與資料字典 ---
     const langDict = {
@@ -431,7 +548,15 @@
         document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
         document.querySelector(`[onclick="switchTab('${tabId}')"]`).classList.add('active');
         document.getElementById(tabId).classList.add('active');
-        document.getElementById('topBanForm').style.display = tabId === 'forward-tab' ? '' : 'none';
+        // 共用工作表勾選區：反向查詢時移到反向頁籤，保留勾選狀態。
+        const sheetPanel = document.querySelector('.sheet-selection');
+        const target = tabId === 'forward-tab'
+          ? document.querySelector('.controls-column')
+          : document.getElementById('reverseSheetMount');
+        if (sheetPanel && target) {
+          if (tabId === 'forward-tab') target.insertBefore(sheetPanel, document.getElementById('excel-copy-section'));
+          else target.appendChild(sheetPanel);
+        }
     }
 
     // --- 初始化邏輯與資料讀取 ---
@@ -662,6 +787,22 @@
                     }
                 }
             });
+
+            // Ban 位快速清除：選單聚焦時 Delete / Backspace 可直接清空。
+            // 使用搜尋框時，只有在搜尋字串為空時才清除，避免妨礙正常刪字。
+            if (select.classList.contains('ban-select')) {
+                const clearBanOnKey = function(e) {
+                    if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+                    if (e.target === searchInput && searchInput.value.length > 0) return;
+                    e.preventDefault();
+                    if (select.value !== '') {
+                        select.value = '';
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                };
+                select.addEventListener('keydown', clearBanOnKey);
+                searchInput.addEventListener('keydown', clearBanOnKey);
+            }
 
             select.addEventListener('change', function() {
                 this.value !== "" ? this.classList.add("selected-active") : this.classList.remove("selected-active");
@@ -1121,5 +1262,20 @@
     }
     init();
 </script>
-</body>
+<script>
+// v2.9: typed text applies without the old extra Apply button.
+// A short debounce avoids applying incomplete words at every keystroke.
+(function () {
+  const field = document.getElementById('voiceTranscript');
+  if (!field) return;
+  let timer = null;
+  field.addEventListener('input', () => {
+    clearTimeout(timer);
+    if (!field.value.trim()) return;
+    timer = setTimeout(() => {
+      if (typeof applyVoiceText === 'function') applyVoiceText();
+    }, 650);
+  });
+})();
+</script></body>
 </html>
